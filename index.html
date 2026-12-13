@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FTA Rechner – Fitnesstest der Armee</title>
+<meta name="description" content="Punkterechner und Trainingstagebuch für den Fitnesstest der Armee (FTA) an der Rekrutierung: Standweitsprung, Medizinballstoss, Einbeinstand, Globaler Rumpfkrafttest und Progressiver Ausdauerlauf.">
+<meta name="theme-color" content="#1E3326">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E3326'/%3E%3Crect x='3' y='11' width='26' height='10' rx='1.5' fill='%23F2C42C'/%3E%3Cpath d='M8 11v5M13 11v3M18 11v5M23 11v3' stroke='%231E3326' stroke-width='1.6'/%3E%3Cpath d='M20 7v18' stroke='%23C3302A' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ink:#1E3326;
+  --ink-soft:#4E5F53;
+  --ink-faint:#7D8B80;
+  --line:#CDD4CA;
+  --paper:#E6EAE2;
+  --sheet:#FFFFFF;
+  --tape:#F2C42C;
+  --tape-pale:#F7E9B3;
+  --needle:#C3302A;
+  --b0:#9AA39B;
+  --b1:#B9312A;
+  --b2:#C77A1C;
+  --b3:#7E8F24;
+  --b4:#2F7D4D;
+  --b5:#22608F;
+  --font-display:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --nav-h:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font-body);padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px)}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;line-height:1.1;margin:0}
+p{margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+
+/* ---------- Kopf ---------- */
+.site{position:sticky;top:0;z-index:30;background:var(--ink);color:#EEF2EC}
+.site-in{display:flex;align-items:center;gap:16px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand svg{width:34px;height:34px;flex:none}
+.brand strong{display:block;font:700 1.45rem/1 var(--font-display);letter-spacing:.01em}
+.brand small{display:block;font-size:.8rem;color:#B8C5BA;line-height:1.2}
+.live{font:600 1.05rem/1 var(--font-display);background:#2C4535;border-radius:999px;padding:7px 12px;white-space:nowrap;display:flex;align-items:baseline;gap:5px}
+.live b{font-size:1.4rem;color:var(--tape);font-weight:700}
+.live[hidden]{display:none}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #34503F}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav-h);text-decoration:none;color:#B8C5BA;font:500 .8rem/1 var(--font-body)}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current="page"]{color:var(--tape)}
+.tabs a[aria-current="page"] svg{stroke-width:2.2}
+
+@media (min-width:900px){
+  body{padding-bottom:40px}
+  .tabs{position:static;display:flex;gap:4px;background:none;border:0;padding:0}
+  .tabs a{flex-direction:row;height:40px;padding:0 14px;border-radius:8px;font-size:.95rem;gap:8px}
+  .tabs a:hover{background:#2C4535;color:#fff}
+  .tabs a[aria-current="page"]{background:#2C4535}
+  .tabs svg{width:18px;height:18px}
+  .site-in{min-height:68px}
+}
+
+/* ---------- Ansichten ---------- */
+.view{display:none;padding:20px 0 8px}
+.view.on{display:block}
+.view-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.view-head h2{font-size:2rem}
+.view-head p{color:var(--ink-soft);max-width:60ch}
+
+/* ---------- Erfassen ---------- */
+.cap{display:grid;gap:18px}
+@media (min-width:900px){
+  .cap{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+  .board{position:sticky;top:88px}
+}
+.board{order:-1}
+@media (min-width:900px){.board{order:0}}
+
+.editing{display:none;align-items:center;gap:12px;justify-content:space-between;background:var(--tape-pale);border:1px solid #E3CD72;border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.editing.on{display:flex}
+
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:12px}
+.meta{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.field label,.fl{display:block;font-size:.82rem;font-weight:500;color:var(--ink-soft);margin-bottom:4px}
+.inp{width:100%;height:46px;border:1.5px solid var(--line);border-radius:7px;background:#fff;padding:0 12px;font-size:1rem}
+.inp:hover{border-color:#AEB8AB}
+.inp:focus{border-color:var(--ink);outline:3px solid var(--tape);outline-offset:0}
+.inp[aria-invalid="true"]{border-color:var(--needle);background:#FFF6F5}
+.unit{position:relative}
+.unit .inp{padding-right:34px;font:600 1.3rem/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.unit span{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:.9rem;pointer-events:none}
+.unit .inp.best{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--tape)}
+
+.disc{padding:18px;border-top:1px solid var(--line)}
+.disc:first-of-type{border-top:0}
+.disc-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.disc-head h3{font-size:1.55rem}
+.disc-sub{color:var(--ink-soft);font-size:.9rem;margin-top:3px}
+.pts{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;min-width:64px}
+.pts .n{display:inline-block;font:700 2.6rem/.9 var(--font-display);font-variant-numeric:tabular-nums;border-bottom:4px solid var(--b0);padding-bottom:2px;min-width:1.2em;text-align:center}
+.pts .l{display:block;font-size:.8rem;color:var(--ink-soft);margin-top:5px;white-space:nowrap}
+.pts[data-band="1"] .n{border-color:var(--b1)}
+.pts[data-band="2"] .n{border-color:var(--b2)}
+.pts[data-band="3"] .n{border-color:var(--b3)}
+.pts[data-band="4"] .n{border-color:var(--b4)}
+.pts[data-band="5"] .n{border-color:var(--b5)}
+.pts.empty .n{color:#B5BEB4}
+
+.ins{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ins.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ins.one{grid-template-columns:minmax(0,220px)}
+.sum-line{margin-top:8px;font-size:.92rem;color:var(--ink-soft)}
+.sum-line b{color:var(--ink);font-family:var(--font-display);font-size:1.15rem}
+
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;padding:3px;gap:3px;background:#F1F3EE;margin-bottom:12px;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:8px 14px;border-radius:6px;font-weight:500;font-size:.95rem;cursor:pointer}
+.seg em{font-style:normal}
+.seg input:checked + span{background:var(--ink);color:#fff}
+.seg input:focus-visible + span{outline:3px solid var(--tape);outline-offset:1px}
+.time{display:flex;align-items:end;gap:8px}
+.time .unit{width:110px}
+.time .colon{font:700 1.8rem/46px var(--font-display);color:var(--ink-faint)}
+
+.hint{margin-top:10px;font-size:.93rem;color:var(--ink-soft);min-height:1.4em}
+.hint b{color:var(--ink)}
+.hint .err{color:var(--needle);font-weight:500}
+
+/* Massband */
+.tape{position:relative;margin-top:14px;padding-bottom:18px}
+.tape-strip{position:relative;height:24px;background:var(--tape-pale);border-radius:3px;overflow:hidden}
+.tape-earned{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--tape);transition:width .35s ease}
+.tape-ticks{position:absolute;inset:0;width:100%;height:100%}
+.tape-ticks line{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.tape-bands{display:flex;height:4px;margin-top:3px;border-radius:2px;overflow:hidden}
+.tape-bands i{display:block;height:100%}
+.tape-labels{position:absolute;left:0;right:0;bottom:0;height:16px;font:600 .78rem/16px var(--font-display);color:var(--ink-faint)}
+.tape-labels span{position:absolute;transform:translateX(-50%)}
+.tape-labels span:last-child{transform:translateX(-100%)}
+.needle{position:absolute;top:-5px;height:34px;width:0;left:0;transition:left .35s ease;display:none}
+.needle::before{content:"";position:absolute;left:-1.5px;top:0;bottom:0;width:3px;background:var(--needle);border-radius:2px}
+.needle::after{content:"";position:absolute;left:-6px;top:-4px;border:6px solid transparent;border-top:7px solid var(--needle)}
+.tape.has .needle{display:block}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;padding:16px 18px;border-top:1px solid var(--line);background:#F7F8F5;border-radius:0 0 12px 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:#F1F3EE}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#2C4535}
+.btn.big{min-height:54px;font-size:1.05rem;padding:0 22px}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{border-color:var(--needle);color:var(--needle)}
+.btn.danger.armed{background:var(--needle);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.form-msg{align-self:center;color:var(--needle);font-weight:500}
+
+/* Anzeigetafel */
+.board{background:var(--ink);color:#EAF0E8;border-radius:14px;padding:20px 20px 18px}
+.board-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.board .lbl{font-size:.88rem;color:#AFC0B3}
+.total{display:flex;align-items:baseline;gap:6px;font-family:var(--font-display);line-height:.85}
+.total b{font-size:clamp(4.4rem,16vw,6rem);font-weight:700;color:var(--tape);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.total span{font-size:1.6rem;color:#AFC0B3;font-weight:600}
+.rating{text-align:right;padding-bottom:6px}
+.rating b{display:block;font:700 1.6rem/1 var(--font-display)}
+.rating small{display:block;font-size:.8rem;color:#AFC0B3;margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--b0)}
+.board .tape{margin-top:18px;padding-bottom:20px}
+.board .tape-strip{background:#40574A}
+.board .tape-earned{background:var(--tape)}
+.board .tape-ticks line{stroke:#1E3326}
+.board .tape-labels{color:#AFC0B3}
+.marks{position:absolute;left:0;right:0;top:-2px;height:28px;pointer-events:none}
+.mark{position:absolute;top:0;width:0;height:28px}
+.mark::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#fff;opacity:.85}
+.mark.goal::before{background:repeating-linear-gradient(to bottom,var(--needle) 0 4px,transparent 4px 7px);width:3px;left:-1.5px;opacity:1}
+.awards{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid #34503F}
+.awards li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #34503F;font-size:.95rem}
+.awards .chk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #5D7566;display:grid;place-items:center}
+.awards .chk svg{width:13px;height:13px;stroke:var(--ink);stroke-width:3;fill:none;display:none}
+.awards li.got .chk{background:var(--tape);border-color:var(--tape)}
+.awards li.got .chk svg{display:block}
+.awards .aw-name{flex:1}
+.awards .aw-pts{font:600 1.05rem/1 var(--font-display);color:#AFC0B3;white-space:nowrap}
+.awards li.got .aw-pts{color:var(--tape)}
+.board-notes{margin-top:12px;display:grid;gap:6px;font-size:.92rem;color:#C9D5CB}
+.board-notes b{color:#fff}
+
+/* ---------- Verlauf ---------- */
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel + .panel{margin-top:16px}
+.panel h3{font-size:1.4rem;margin-bottom:10px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.panel-head h3{margin:0}
+.panel-head p{color:var(--ink-soft);font-size:.9rem}
+.hist-grid{display:grid;gap:16px}
+@media (min-width:900px){.hist-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-family:var(--font-display);font-size:13px;fill:var(--ink-faint)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px dashed var(--ink-faint);vertical-align:middle;margin-right:6px}
+.legend i.g{border-top:3px solid var(--needle)}
+.legend i.t{border-top:3px solid var(--ink)}
+
+table{border-collapse:collapse;width:100%}
+.best td,.best th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.best th{font-size:.8rem;font-weight:500;color:var(--ink-soft)}
+.best td.v{font:600 1.15rem/1.1 var(--font-display);white-space:nowrap}
+.best td.p{font:700 1.35rem/1 var(--font-display);text-align:right}
+.best td small{display:block;font-family:var(--font-body);font-size:.75rem;color:var(--ink-faint);font-weight:400}
+.spark{width:84px;height:26px;display:block}
+
+.runs{list-style:none;margin:0;padding:0}
+.run{border-top:1px solid var(--line);padding:14px 0}
+.run:first-child{border-top:0;padding-top:4px}
+.run.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{background:var(--tape-pale)}100%{background:transparent}}
+.run-top{display:flex;align-items:flex-start;gap:12px}
+.run-date{font-weight:600}
+.run-note{color:var(--ink-soft);font-size:.9rem}
+.run-tot{margin-left:auto;text-align:right;font-family:var(--font-display);line-height:1}
+.run-tot b{font-size:2.1rem;font-weight:700}
+.run-tot span{color:var(--ink-faint);font-weight:600}
+.run-tot small{display:block;font-family:var(--font-body);font-size:.8rem;color:var(--ink-soft);margin-top:4px}
+.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.bar{font-size:.78rem;color:var(--ink-soft)}
+.bar .track{height:8px;background:#E9ECE6;border-radius:4px;overflow:hidden;margin:3px 0 2px}
+.bar .fill{height:100%;background:var(--ink);border-radius:4px}
+.bar b{font:700 1rem/1 var(--font-display);color:var(--ink)}
+.run details{margin-top:8px}
+.run summary{cursor:pointer;color:var(--ink-soft);font-size:.9rem;width:max-content}
+.run dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0;font-size:.92rem}
+.run dt{color:var(--ink-soft)}
+.run dd{margin:0}
+.run-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.run-actions .btn{min-height:38px;padding:0 14px;font-size:.92rem}
+.empty{text-align:center;padding:28px 10px;color:var(--ink-soft)}
+.empty h3{color:var(--ink);margin-bottom:6px}
+.empty .data-actions{margin-top:16px}
+.data-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.note{font-size:.9rem;color:var(--ink-soft);margin-top:10px}
+
+/* ---------- Tabelle ---------- */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+.pt{min-width:720px}
+.pt th,.pt td{padding:7px 10px;text-align:right;border-bottom:1px solid #E4E8E1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt thead th{position:sticky;top:0;background:#F4F6F1;font-size:.8rem;font-weight:600;color:var(--ink-soft);text-align:right;vertical-align:bottom;line-height:1.25;white-space:normal}
+.pt td{font:500 1.05rem/1.2 var(--font-display)}
+.pt td.p{font-weight:700;color:var(--ink);text-align:center;border-left:5px solid transparent}
+@media (min-width:521px){.pt td.p{border-left-color:transparent !important}}
+.pt td.band{text-align:left;font:500 .82rem/1.2 var(--font-body);color:var(--ink-soft);border-left:5px solid;vertical-align:top;padding-top:9px;white-space:normal;width:110px}
+.pt td.hit{background:var(--tape);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+.pt tbody tr:hover td:not(.band){background:#F4F6F1}
+.pt tbody tr:hover td.hit{background:var(--tape)}
+.tbl-cap{font-size:.9rem;color:var(--ink-soft);margin:0 0 10px}
+.two-col{display:grid;gap:16px;margin-top:16px}
+@media (min-width:760px){.two-col{grid-template-columns:1fr 1fr}}
+.small-t th,.small-t td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.small-t th{font-size:.8rem;font-weight:600;color:var(--ink-soft)}
+.small-t td:first-child{white-space:nowrap}
+.small-t td.r,.small-t th.r{text-align:right}
+.small-t td.r{font:600 1.1rem/1 var(--font-display)}
+
+/* ---------- Timer ---------- */
+.timers{display:grid;gap:16px}
+@media (min-width:1000px){.timers{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.timer p.how{color:var(--ink-soft);font-size:.92rem;margin-bottom:12px}
+.clock{background:var(--ink);color:#fff;border-radius:10px;padding:16px;text-align:center}
+.clock .big{font:700 clamp(3.2rem,14vw,4.4rem)/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.clock .phase{font:600 1.25rem/1.2 var(--font-display);color:var(--tape);min-height:1.5em;margin-top:6px}
+.clock .sub{font-size:.88rem;color:#AFC0B3;margin-top:4px;min-height:1.4em}
+.feet{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.feet span{width:64px;padding:6px 0;border-radius:6px;background:#2C4535;color:#AFC0B3;font:600 1rem/1 var(--font-display)}
+.feet span.on{background:var(--tape);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:#2C4535;border-radius:6px;padding:7px 4px}
+.stats b{display:block;font:700 1.35rem/1 var(--font-display);color:#fff}
+.stats small{font-size:.75rem;color:#AFC0B3}
+.t-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.t-ctrl .btn{flex:1 1 auto}
+.t-res{margin-top:12px;font-size:.95rem;min-height:1.5em}
+.t-res b{font-family:var(--font-display);font-size:1.2rem}
+.legs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.legs button{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:8px;text-align:left;cursor:pointer}
+.legs button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--tape)}
+.legs small{display:block;font-size:.78rem;color:var(--ink-soft)}
+.legs b{font:700 1.3rem/1.1 var(--font-display)}
+.check{display:flex;align-items:center;gap:10px;font-size:.95rem;margin-top:4px}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.timer-set{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+
+/* ---------- Infos ---------- */
+.info-grid{display:grid;gap:16px}
+@media (min-width:900px){.info-grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
+.disc-info{list-style:none;margin:0;padding:0}
+.disc-info li{padding:14px 0;border-top:1px solid var(--line)}
+.disc-info li:first-child{border-top:0;padding-top:0}
+.disc-info h4{font:700 1.25rem/1.15 var(--font-display);margin:0 0 4px}
+.disc-info p{color:var(--ink-soft);max-width:70ch}
+.disc-info p + p{margin-top:6px}
+.prose p{max-width:70ch}
+.prose p + p{margin-top:10px}
+.prose ul{margin:8px 0 0;padding-left:20px;max-width:70ch}
+.prose li{margin:4px 0}
+.set-row{padding:12px 0;border-top:1px solid var(--line)}
+.set-row:first-of-type{border-top:0;padding-top:0}
+.set-row .fl{margin-bottom:6px}
+.set-row .seg{margin-bottom:4px}
+.set-row .help{font-size:.85rem;color:var(--ink-soft)}
+.src a{display:block;padding:8px 0;border-top:1px solid var(--line);text-decoration:none}
+.src a:first-child{border-top:0}
+.src a span{display:block;font-size:.82rem;color:var(--ink-soft)}
+.src a:hover strong{text-decoration:underline}
+.foot{color:var(--ink-faint);font-size:.82rem;padding:24px 0 8px}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);transform:translateY(20px);opacity:0;pointer-events:none;z-index:60;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px);box-shadow:0 8px 24px rgba(20,35,26,.35);transition:opacity .2s ease,transform .2s ease}
+.toast.on{opacity:1;transform:translateY(0);pointer-events:auto}
+.toast button{background:none;border:0;color:var(--tape);font-weight:600;cursor:pointer;padding:4px 2px;white-space:nowrap}
+@media (min-width:900px){.toast{bottom:24px}}
+.warn{display:none;background:#FFF1D6;border:1px solid #E7C16A;color:#5B4310;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:.92rem}
+.warn.on{display:block}
+
+@media (max-width:520px){
+  .meta{grid-template-columns:1fr}
+  .disc{padding:16px 14px}
+  .disc-head h3{font-size:1.4rem}
+  .pts .n{font-size:2.3rem}
+  .ins{gap:8px}
+  .unit .inp{font-size:1.15rem;padding-left:9px;padding-right:26px}
+  .unit span{right:8px;font-size:.82rem}
+  .actions{padding:14px}
+  .actions .btn.big{flex:1 1 100%}
+  .seg{display:flex;flex-wrap:nowrap;width:100%}
+  .seg label{flex:1 1 0}
+  .seg span{text-align:center;padding:8px 6px;font-size:.95rem}
+  .seg .xs{display:none}
+  .pt td.band,.pt th.bandh{display:none}
+  .pt{min-width:600px}
+  .pt td.p,.pt th.ph{position:sticky;left:0;z-index:1;background:#fff}
+  .pt thead th.ph{z-index:2;background:#F4F6F1}
+  .brand small{display:none}
+  .bars{gap:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap site-in">
+    <a class="brand" href="#erfassen" aria-label="FTA Rechner, zur Erfassung">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#2C4535"/><rect x="3" y="11" width="26" height="10" rx="1.5" fill="#F2C42C"/><path d="M8 11v5M13 11v3M18 11v5M23 11v3" stroke="#1E3326" stroke-width="1.6"/><path d="M20 7v18" stroke="#C3302A" stroke-width="2.4"/></svg>
+      <span><strong>FTA Rechner</strong><small>Fitnesstest der Armee an der Rekrutierung</small></span>
+    </a>
+    <nav class="tabs" aria-label="Bereiche">
+      <a href="#erfassen" data-view="erfassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Erfassen</a>
+      <a href="#verlauf" data-view="verlauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/></svg>Verlauf</a>
+      <a href="#tabelle" data-view="tabelle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></svg>Tabelle</a>
+      <a href="#timer" data-view="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/></svg>Timer</a>
+      <a href="#infos" data-view="infos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</a>
+    </nav>
+    <div class="live" id="live" aria-hidden="true"><b class="num" id="live-n">0</b>Pkt.</div>
+  </div>
+</header>
+
+<main class="wrap">
+<noscript><p class="warn on">Diese Seite braucht JavaScript, um Punkte zu berechnen und Durchläufe zu speichern.</p></noscript>
+<div class="warn" id="storage-warn">Dein Browser erlaubt hier kein dauerhaftes Speichern. Durchläufe bleiben nur, bis du die Seite schliesst. Lade unter «Verlauf» eine Sicherung herunter, wenn du sie behalten willst.</div>
+
+<!-- ================= Erfassen ================= -->
+<section class="view" id="v-erfassen" data-view="erfassen" aria-labelledby="h-erfassen">
+  <h2 class="sr" id="h-erfassen">Durchlauf erfassen</h2>
+  <div class="editing" id="editing">
+    <span id="editing-text">Du bearbeitest einen gespeicherten Durchlauf.</span>
+    <button class="btn ghost" type="button" id="edit-cancel">Bearbeiten abbrechen</button>
+  </div>
+  <div class="cap">
+    <form class="sheet" id="form" autocomplete="off" novalidate>
+      <div class="meta">
+        <div class="field"><label for="f-date">Datum</label><input class="inp" type="date" id="f-date" required></div>
+        <div class="field"><label for="f-note">Notiz <span style="font-weight:400">(optional)</span></label><input class="inp" type="text" id="f-note" maxlength="80" placeholder="z. B. Turnhalle, nach Ferien"></div>
+      </div>
+
+      <section class="disc" data-disc="jump" aria-labelledby="h-jump">
+        <div class="disc-head">
+          <div><h3 id="h-jump">Standweitsprung</h3><p class="disc-sub">Schnellkraft der Beine. Drei Versuche, der beste zählt.</p></div>
+          <div class="pts empty" id="p-jump" aria-live="polite"><span class="n num">–</span><span class="l">Punkte</span></div>
+        </div>
+        <div class="ins">
+          <div><label class="fl" for="f-jump-0">1. Versuch</label><div class="unit"><input class="inp" id="f-jump-0" inputmode="decimal" placeholder="2.30"><span>m</span></div></div>
+          <div><label class="fl" for="f-jump-1">2. Versuch</label><div class="unit"><input class="inp" id="f-jump-1" inputmode="decimal" placeholder="–"><span>m</span></div></div>
+          <div><label class="fl" for="f-jump-2">3. Versuch</label><div class="unit"><input class="inp" id="f-jump-2" inputmode="decimal" placeholder="–"><span>m</span></div></div>
+        </div>
+        <div class="tape" data-tape="jump"></div>
+        <p class="hint" id="h-jump-hint"></p>
+      </section>
+
+      <section class="disc" data-disc="ball" aria-labelledby="h-ball">
+        <div class="disc-head">
+          <div><h3 id="h-ball">Medizinballstoss</h3><p class="disc-sub">Schnellkraft der Arme, 2-kg-Ball aus dem Sitzen. Drei Versuche, der beste zählt.</p></div>
+          <div class="pts empty" id="p-ball" aria-live="polite"><span class="n num">–</span><span class="l">Punkte</span></div>
+        </div>
+        <div class="ins">
+          <div><label class="fl" for="f-ball-0">1. Versuch</label><div class="unit"><input class="inp" id="f-ball-0" inputmode="decimal" placeholder="6.40"><span>m</span></div></div>
+          <div><label class="fl" for="f-ball-1">2. Versuch</label><div class="unit"><input class="inp" id="f-ball-1" inputmode="decimal" placeholder="–"><span>m</span></div></div>
+          <div><label class="fl" for="f-ball-2">3. Versuch</label><div class="unit"><input class="inp" id="f-ball-2" inputmode="decimal" placeholder="–"><span>m</span></div></div>
+        </div>
+        <div class="tape" data-tape="ball"></div>
+        <p class="hint" id="h-ball-hint"></p>
+      </section>
+
+      <section class="disc" data-disc="balance" aria-labelledby="h-balance">
+        <div class="disc-head">
+          <div><h3 id="h-balance">Einbeinstand</h3><p class="disc-sub">Gleichgewicht. Je ein Versuch pro Bein, maximal 60 s pro Bein. Gewertet wird die Summe.</p></div>
+          <div class="pts empty" id="p-balance" aria-live="polite"><span class="n num">–</span><span class="l">Punkte</span></div>
+        </div>
+        <div class="ins two">
+          <div><label class="fl" for="f-legL">Linkes Bein</label><div class="unit"><input class="inp" id="f-legL" inputmode="decimal" placeholder="42.5"><span>s</span></div></div>
+          <div><label class="fl" for="f-legR">Rechtes Bein</label><div class="unit"><input class="inp" id="f-legR" inputmode="decimal" placeholder="38.0"><span>s</span></div></div>
+        </div>
+        <div class="tape" data-tape="balance"></div>
+        <p class="hint" id="h-balance-hint"></p>
+      </section>
+
+      <section class="disc" data-disc="core" aria-labelledby="h-core">
+        <div class="disc-head">
+          <div><h3 id="h-core">Globaler Rumpfkrafttest</h3><p class="disc-sub">Rumpfstabilität. Unterarmstütz, im Sekundentakt abwechselnd einen Fuss anheben. Ein Versuch.</p></div>
+          <div class="pts empty" id="p-core" aria-live="polite"><span class="n num">–</span><span class="l">Punkte</span></div>
+        </div>
+        <div class="ins one">
+          <div><label class="fl" for="f-core">Haltezeit in Sekunden</label><div class="unit"><input class="inp" id="f-core" inputmode="decimal" placeholder="120"><span>s</span></div></div>
+        </div>
+        <div class="tape" data-tape="core"></div>
+        <p class="hint" id="h-core-hint"></p>
+      </section>
+
+      <section class="disc" data-disc="run" aria-labelledby="h-run">
+        <div class="disc-head">
+          <div><h3 id="h-run">Progressiver Ausdauerlauf</h3><p class="disc-sub">Ausdauer. Start mit 8.5 km/h, alle 200 m 0.5 km/h schneller. Gemessen wird die Laufzeit.</p></div>
+          <div class="pts empty" id="p-run" aria-live="polite"><span class="n num">–</span><span class="l">Punkte</span></div>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Laufvariante">
+          <label><input type="radio" name="runtype" value="pendel" id="f-rt-pendel"><span>Pendellauf<em class="xs"> (Halle)</em></span></label>
+          <label><input type="radio" name="runtype" value="rund" id="f-rt-rund"><span>Rundbahn<em class="xs"> (draussen)</em></span></label>
+        </div>
+        <div class="time">
+          <div><label class="fl" for="f-runmin">Minuten</label><div class="unit"><input class="inp" id="f-runmin" inputmode="numeric" placeholder="9"><span>min</span></div></div>
+          <span class="colon" aria-hidden="true">:</span>
+          <div><label class="fl" for="f-runsec">Sekunden</label><div class="unit"><input class="inp" id="f-runsec" inputmode="numeric" placeholder="29"><span>s</span></div></div>
+        </div>
+        <div class="tape" data-tape="run"></div>
+        <p class="hint" id="h-run-hint"></p>
+      </section>
+
+      <div class="actions">
+        <button class="btn primary big" type="submit" id="save-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span id="save-label">Durchlauf speichern</span></button>
+        <button class="btn ghost big" type="button" id="clear-btn">Formular leeren</button>
+        <span class="form-msg" id="form-msg" role="alert"></span>
+      </div>
+    </form>
+
+    <aside class="board" aria-label="Auswertung">
+      <div class="board-top">
+        <div>
+          <p class="lbl">Total</p>
+          <p class="total"><b id="b-total" class="num">0</b><span>/ 125</span></p>
+        </div>
+        <div class="rating" aria-live="polite"><b id="b-rating"><span class="dot"></span>–</b><small id="b-count">0 von 5 Disziplinen</small></div>
+      </div>
+      <div class="tape" id="total-tape"></div>
+      <ul class="awards" id="b-awards"></ul>
+      <div class="board-notes" id="b-notes"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Verlauf ================= -->
+<section class="view" id="v-verlauf" data-view="verlauf" aria-labelledby="h-verlauf">
+  <div class="view-head">
+    <h2 id="h-verlauf">Verlauf</h2>
+    <p id="hist-sum"></p>
+  </div>
+  <div id="hist-empty" class="panel empty" hidden>
+    <h3>Noch keine Durchläufe</h3>
+    <p>Trag deinen ersten Testdurchlauf ein. Er erscheint danach hier mit Punkteverlauf und Bestwerten.</p>
+    <div class="data-actions" style="justify-content:center">
+      <a class="btn primary" href="#erfassen">Ersten Durchlauf erfassen</a>
+      <button class="btn" type="button" id="imp-json2">Sicherung laden</button>
+    </div>
+  </div>
+  <div class="hist-grid" id="hist-body">
+    <div>
+      <div class="panel chart">
+        <div class="panel-head"><h3>Gesamtpunkte</h3><p id="chart-note"></p></div>
+        <div id="chart"></div>
+        <div class="legend" id="chart-legend"></div>
+      </div>
+      <div class="panel">
+        <h3>Alle Durchläufe</h3>
+        <ol class="runs" id="runs" reversed></ol>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h3>Bestwerte</h3><p>über alle Durchläufe</p></div>
+        <table class="best" id="best"></table>
+      </div>
+      <div class="panel">
+        <h3>Daten sichern</h3>
+        <p class="note" style="margin-top:0">Deine Durchläufe sind nur in diesem Browser gespeichert. Mit einer Sicherung kannst du sie auf ein anderes Gerät mitnehmen.</p>
+        <div class="data-actions" style="margin-top:12px">
+          <button class="btn" type="button" id="exp-json">Sicherung herunterladen</button>
+          <button class="btn" type="button" id="imp-json">Sicherung laden</button>
+          <button class="btn" type="button" id="exp-csv">Als CSV exportieren</button>
+          <button class="btn danger" type="button" id="del-all">Alle Durchläufe löschen</button>
+          <input type="file" id="imp-file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Tabelle ================= -->
+<section class="view" id="v-tabelle" data-view="tabelle" aria-labelledby="h-tabelle">
+  <div class="view-head">
+    <h2 id="h-tabelle">Punktetabelle</h2>
+    <p>Ab dem angegebenen Wert gibt es die Punktzahl der Zeile. Gelb markiert sind die Werte aus deinem aktuellen Formular.</p>
+  </div>
+  <div class="tbl-wrap"><table class="pt" id="ptable"></table></div>
+  <div class="two-col">
+    <div class="panel">
+      <h3>Gesamtbewertung</h3>
+      <table class="small-t" id="t-bands"></table>
+      <p class="note">Offiziell publiziert sind die Stufen ab 65 Punkten. «Genügend» und «ungenügend» leitet der Rechner aus den Stufen pro Disziplin ab (fünfmal 7 und fünfmal 1 Punkt).</p>
+    </div>
+    <div class="panel">
+      <h3>Auszeichnungen</h3>
+      <table class="small-t" id="t-awards"></table>
+      <p class="note">Voraussetzung: alle fünf Disziplinen absolviert. Die Punktetabelle gilt für alle gleich, nur die Auszeichnungen sind nach Geschlecht abgestuft.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Timer ================= -->
+<section class="view" id="v-timer" data-view="timer" aria-labelledby="h-timer">
+  <div class="view-head">
+    <h2 id="h-timer">Trainings-Timer</h2>
+    <p>Takt, Ansagen und Signaltöne wie im Test. Nach dem Stopp kannst du das Resultat direkt ins Formular übernehmen.</p>
+  </div>
+  <div class="timer-set">
+    <label class="check"><input type="checkbox" id="speak"> Ansagen sprechen (Einbeinstand)</label>
+    <span class="note" style="margin:0">Ton am Handy einschalten. Der Bildschirm bleibt an, solange ein Timer läuft.</span>
+  </div>
+  <div class="timers">
+
+    <div class="panel timer" id="t-core">
+      <h3>Rumpfkrafttest</h3>
+      <p class="how">Nach dem Countdown piepst es jede Sekunde. Bei jedem Ton den anderen Fuss leicht anheben. Stopp drücken, sobald die Position einbricht.</p>
+      <div class="clock">
+        <div class="big num" id="tc-time">0</div>
+        <div class="phase" id="tc-phase">Bereit</div>
+        <div class="feet" aria-hidden="true"><span id="tc-l">Links</span><span id="tc-r">Rechts</span></div>
+        <div class="sub" id="tc-sub">Sekunden</div>
+      </div>
+      <div class="t-ctrl">
+        <button class="btn primary big" type="button" id="tc-start">Start</button>
+        <button class="btn big" type="button" id="tc-stop" disabled>Stopp</button>
+      </div>
+      <p class="t-res" id="tc-res" aria-live="polite"></p>
+      <button class="btn" type="button" id="tc-take" disabled>Ins Formular übernehmen</button>
+    </div>
+
+    <div class="panel timer" id="t-bal">
+      <h3>Einbeinstand</h3>
+      <p class="how">Bei 10 s Augen schliessen, bei 20 s zusätzlich Kopf in den Nacken. Stopp, sobald du das Gleichgewicht verlierst. Nach 60 s stoppt der Timer selbst.</p>
+      <div class="clock">
+        <div class="big num" id="tb-time">0.0</div>
+        <div class="phase" id="tb-phase">Linkes Bein bereit</div>
+        <div class="sub" id="tb-sub">Sekunden</div>
+      </div>
+      <div class="legs" role="group" aria-label="Bein wählen">
+        <button type="button" id="tb-legL" aria-pressed="true"><small>Linkes Bein</small><b id="tb-resL">–</b></button>
+        <button type="button" id="tb-legR" aria-pressed="false"><small>Rechtes Bein</small><b id="tb-resR">–</b></button>
+      </div>
+      <div class="t-ctrl">
+        <button class="btn primary big" type="button" id="tb-start">Start</button>
+        <button class="btn big" type="button" id="tb-stop" disabled>Stopp</button>
+      </div>
+      <p class="t-res" id="tb-res" aria-live="polite"></p>
+      <button class="btn" type="button" id="tb-take" disabled>Ins Formular übernehmen</button>
+    </div>
+
+    <div class="panel timer" id="t-run">
+      <h3>Ausdauerlauf</h3>
+      <p class="how">Ein Ton alle 10 m. Bei jedem Ton solltest du an der nächsten Markierung sein. Ein Doppelton heisst: neue Stufe, 0.5 km/h schneller.</p>
+      <div class="seg" role="radiogroup" aria-label="Laufvariante für den Timer">
+        <label><input type="radio" name="trt" value="pendel" id="tr-pendel"><span>Pendellauf</span></label>
+        <label><input type="radio" name="trt" value="rund" id="tr-rund"><span>Rundbahn</span></label>
+      </div>
+      <div class="clock">
+        <div class="big num" id="tr-time">0:00</div>
+        <div class="phase" id="tr-phase">Bereit</div>
+        <div class="stats">
+          <div><b class="num" id="tr-stage">1</b><small>Stufe</small></div>
+          <div><b class="num" id="tr-speed">8.5</b><small>km/h</small></div>
+          <div><b class="num" id="tr-dist">0</b><small>Meter</small></div>
+        </div>
+        <div class="sub" id="tr-sub"></div>
+      </div>
+      <div class="t-ctrl">
+        <button class="btn primary big" type="button" id="tr-start">Start</button>
+        <button class="btn big" type="button" id="tr-stop" disabled>Stopp</button>
+      </div>
+      <p class="t-res" id="tr-res" aria-live="polite"></p>
+      <button class="btn" type="button" id="tr-take" disabled>Ins Formular übernehmen</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= Infos ================= -->
+<section class="view" id="v-infos" data-view="infos" aria-labelledby="h-infos">
+  <div class="view-head">
+    <h2 id="h-infos">Infos und Einstellungen</h2>
+  </div>
+  <div class="info-grid">
+    <div>
+      <div class="panel">
+        <h3>Die fünf Disziplinen</h3>
+        <ul class="disc-info">
+          <li><h4>Standweitsprung</h4><p>Beidbeinig vom Hallenboden abspringen und auf der Matte landen. Gemessen wird von der Absprunglinie bis zum hintersten Punkt, an dem dein Körper bei der Landung aufkommt. Drei Versuche, der weiteste zählt.</p></li>
+          <li><h4>Medizinballstoss</h4><p>Du sitzt auf einer Langbank an der Wand und stösst einen 2-kg-Medizinball nach vorne. Gemessen wird von der Wand bis zum Aufprallpunkt des Balls. Drei Versuche, der weiteste zählt.</p></li>
+          <li><h4>Einbeinstand</h4><p>Du stehst auf einem Bein, zuerst links, dann rechts. Nach 10 Sekunden schliesst du die Augen, nach 20 Sekunden legst du zusätzlich den Kopf in den Nacken. Die Zeit läuft, bis du das Gleichgewicht verlierst, höchstens 60 Sekunden pro Bein.</p><p>Gewertet wird die Summe beider Beine (maximal 120 s), gemessen auf eine Zehntelsekunde.</p></li>
+          <li><h4>Globaler Rumpfkrafttest</h4><p>Unterarmstütz. Im Sekundentakt hebst du abwechselnd den linken und den rechten Fuss ein paar Zentimeter vom Boden. Die Zeit läuft, bis die Position einbricht, die Knie den Boden berühren oder der Kopf auf den Armen liegt. Ein Versuch.</p></li>
+          <li><h4>Progressiver Ausdauerlauf</h4><p>Draussen auf einer Rundbahn mit Markierungen alle 10 m oder in der Halle als 20-m-Pendellauf. Ein Signalton gibt das Tempo vor: Start mit 8.5 km/h, alle 200 m 0.5 km/h schneller. Die Zeit läuft, bis du das Tempo nicht mehr halten kannst. Die beiden Varianten haben eigene Tabellen.</p></li>
+        </ul>
+      </div>
+      <div class="panel prose">
+        <h3>So rechnet die Seite</h3>
+        <p>Pro Disziplin gibt es 0 bis 25 Punkte, total höchstens 125. Du erhältst die Punktzahl, deren Grenzwert du erreichst oder übertriffst. Liegt ein Resultat unter der Grenze für 1 Punkt, zählt es 0 Punkte.</p>
+        <ul>
+          <li>Beim Standweitsprung und Medizinballstoss zählt automatisch der beste deiner drei Versuche. Du kannst auch nur einen Wert eintragen.</li>
+          <li>Werte in Zentimetern rechnet die Seite selbst um: 235 beim Sprung wird zu 2.35 m. Komma oder Punkt funktionieren beide.</li>
+          <li>Beim Einbeinstand zählt die Disziplin erst als erledigt, wenn beide Beine eingetragen sind.</li>
+          <li>Unter jeder Disziplin steht, wie viel dir bis zum nächsten Punkt fehlt. Beim Lauf siehst du zusätzlich ungefähre Distanz und Endtempo.</li>
+          <li>Unvollständige Durchläufe kannst du speichern, sie zählen aber nicht für Auszeichnungen.</li>
+        </ul>
+        <p>Für jede Funktion in der Armee gibt es eine Mindestpunktzahl. Diese Werte veröffentlicht die Armee nicht als Liste. Trag deshalb unter «Einstellungen» dein eigenes Ziel ein, zum Beispiel die Punktzahl, die dir für deine Wunschfunktion genannt wurde.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Einstellungen</h3>
+        <div class="set-row">
+          <span class="fl" id="l-sex">Auszeichnungen berechnen für</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-sex">
+            <label><input type="radio" name="sex" value="m" id="s-m"><span>Männer</span></label>
+            <label><input type="radio" name="sex" value="w" id="s-w"><span>Frauen</span></label>
+          </div>
+          <p class="help">Ändert nur die Grenzen der Auszeichnungen.</p>
+        </div>
+        <div class="set-row">
+          <label class="fl" for="s-goal">Dein Ziel in Punkten</label>
+          <input class="inp" type="number" id="s-goal" min="0" max="125" step="1" style="max-width:120px">
+          <p class="help">Erscheint als rote Marke auf dem Total-Massband und im Verlauf.</p>
+        </div>
+        <div class="set-row">
+          <span class="fl" id="l-rt">Laufvariante für neue Durchläufe</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-rt">
+            <label><input type="radio" name="srt" value="pendel" id="s-rt-pendel"><span>Pendellauf</span></label>
+            <label><input type="radio" name="srt" value="rund" id="s-rt-rund"><span>Rundbahn</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="panel src">
+        <h3>Quellen</h3>
+        <a href="https://www.baspo.admin.ch/de/fitnesstest-der-armee-fur-die-rekrutierung" target="_blank" rel="noopener"><strong>BASPO: Fitnesstest der Armee für die Rekrutierung</strong><span>Übersicht, Videos und Dokumente</span></a>
+        <a href="https://www.baspo.admin.ch/dam/de/sd-web/TSfiSJ5n8XMq/fta_tabelle-punktevergabe_DE.pdf" target="_blank" rel="noopener"><strong>Tabelle für die Punktevergabe</strong><span>PDF, Ausgabe 2025</span></a>
+        <a href="https://www.baspo.admin.ch/dam/de/sd-web/HCgVzYiNrtQn/fta_technische_weisungen_DE.pdf" target="_blank" rel="noopener"><strong>Technische Weisungen zum FTA</strong><span>PDF, Ablauf und Messung aller Disziplinen</span></a>
+      </div>
+      <div class="panel prose">
+        <h3>Hinweis</h3>
+        <p>Inoffizielles Trainings-Tool, nicht von der Armee oder vom BASPO. Grundlage ist die Punktetabelle des BASPO, Ausgabe 2025. Massgebend sind immer die Messungen und Tabellen an der Rekrutierung.</p>
+        <p>Alle Daten bleiben in deinem Browser. Die Seite sendet nichts an einen Server.</p>
+      </div>
+    </div>
+  </div>
+  <p class="foot">FTA Rechner. Punktetabelle Stand Ausgabe 2025.</p>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-btn" hidden></button></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   Daten: Punktetabelle BASPO, Ausgabe 2025
+   Werte = Mindestleistung für 1, 2, … 25 Punkte
+   ========================================================= */
+const toSec = s => { const [m, x] = s.split(':').map(Number); return m * 60 + x; };
+const TABLE = {
+  jump:    [165,170,175,180,185,190,195,200,205,210,215,220,225,230,235,240,245,250,255,260,265,270,275,280,285], // cm
+  ball:    [410,420,430,440,450,470,490,510,530,550,570,590,610,630,650,670,690,710,730,750,770,790,810,830,850], // cm
+  balance: [110,140,170,200,230,260,290,310,330,350,370,390,410,430,450,470,490,510,540,580,640,710,790,880,1000], // Zehntelsekunden
+  core:    [5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,130,145,160,175,190,210,230,250,270,290], // s
+  rund:    ['1:00','1:25','2:45','4:00','4:36','5:12','6:21','7:27','7:58','8:29','9:29','10:27','11:22','12:15','13:07','13:56','14:44','15:31','16:16','16:38','17:00','17:42','18:23','19:03','19:42'].map(toSec),
+  pendel:  ['1:00','1:25','2:05','2:45','3:22','4:00','5:12','5:46','6:21','7:27','7:58','8:29','8:59','9:29','9:58','10:27','10:54','11:22','11:48','12:15','13:07','13:31','13:56','14:44','15:30'].map(toSec)
+};
+const BANDS = [
+  { band: 0, from: 0,  to: 0,  label: 'keine Punkte' },
+  { band: 1, from: 1,  to: 6,  label: 'ungenügend' },
+  { band: 2, from: 7,  to: 12, label: 'genügend' },
+  { band: 3, from: 13, to: 15, label: 'gut' },
+  { band: 4, from: 16, to: 19, label: 'sehr gut' },
+  { band: 5, from: 20, to: 25, label: 'hervorragend' }
+];
+const TOTAL_BANDS = [
+  { band: 1, from: 0,   to: 34,  label: 'ungenügend', derived: true },
+  { band: 2, from: 35,  to: 64,  label: 'genügend', derived: true },
+  { band: 3, from: 65,  to: 79,  label: 'gut' },
+  { band: 4, from: 80,  to: 99,  label: 'sehr gut' },
+  { band: 5, from: 100, to: 125, label: 'hervorragend' }
+];
+const AWARDS = {
+  m: [{ pts: 80, name: 'Sportabzeichen (MSA)' }, { pts: 100, name: 'Diplom' }, { pts: 110, name: 'Magglinger Auszeichnung' }],
+  w: [{ pts: 55, name: 'Sportabzeichen (MSA)' }, { pts: 75,  name: 'Diplom' }, { pts: 85,  name: 'Magglinger Auszeichnung' }]
+};
+const BAND_COLOR = ['var(--b0)', 'var(--b1)', 'var(--b2)', 'var(--b3)', 'var(--b4)', 'var(--b5)'];
+const DISCS = ['jump', 'ball', 'balance', 'core', 'run'];
+const NAMES = { jump: 'Standweitsprung', ball: 'Medizinballstoss', balance: 'Einbeinstand', core: 'Rumpfkrafttest', run: 'Ausdauerlauf' };
+const SHORT = { jump: 'Sprung', ball: 'Ball', balance: 'Einbein', core: 'Rumpf', run: 'Lauf' };
+const RUN_NAMES = { pendel: 'Pendellauf', rund: 'Rundbahn' };
+
+/* Tempo-Protokoll: 8.5 km/h, +0.5 km/h alle 200 m, Signal alle 10 m */
+const speedAtSeg = k => 8.5 + 0.5 * Math.floor(k / 20);
+const BEEPS = [0];
+for (let k = 0; k < 1200; k++) BEEPS.push(BEEPS[k] + 10 / (speedAtSeg(k) / 3.6));
+function distAt(t) {
+  if (t <= 0) return 0;
+  let lo = 0, hi = BEEPS.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (BEEPS[mid] <= t) lo = mid; else hi = mid - 1; }
+  return lo * 10 + (t - BEEPS[lo]) * speedAtSeg(lo) / 3.6;
+}
+
+/* =========================================================
+   Hilfsfunktionen
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + pad2(s % 60); };
+const fmt1 = n => (Math.round(n * 10) / 10).toFixed(1);
+const fmtInt = n => Math.round(n).toLocaleString('de-CH');
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const fmtDate = (iso, long) => {
+  if (!iso) return 'ohne Datum';
+  const d = new Date(iso + 'T12:00:00');
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('de-CH', long ? { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: '2-digit' });
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function points(key, v) {
+  if (v == null) return null;
+  const t = TABLE[key]; let p = 0;
+  for (let i = 0; i < 25; i++) if (v >= t[i]) p = i + 1;
+  return p;
+}
+function tapePos(key, v) {
+  const t = TABLE[key];
+  if (v == null) return null;
+  if (v < t[0]) return Math.max(0, v / t[0]);
+  for (let i = 0; i < 24; i++) if (v < t[i + 1]) return (i + 1) + (v - t[i]) / (t[i + 1] - t[i]);
+  return 25;
+}
+const bandOf = p => p == null ? null : BANDS.find(b => p >= b.from && p <= b.to);
+const totalBandOf = p => TOTAL_BANDS.find(b => p >= b.from && p <= b.to);
+
+/* Zahl aus Eingabe lesen: null = leer, NaN = ungültig */
+function num(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const s = String(v).trim().replace(',', '.');
+  if (s === '') return null;
+  if (!/^\d+(\.\d*)?$|^\.\d+$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+function numTime(v) { // "m:ss" oder Sekunden
+  if (typeof v === 'string' && v.includes(':')) {
+    const m = v.trim().match(/^(\d+):(\d{1,2})$/);
+    return m ? (+m[1]) * 60 + (+m[2]) : NaN;
+  }
+  return num(v);
+}
+
+/* =========================================================
+   Speicher
+   ========================================================= */
+const KEY = 'fta-rechner-v1';
+const DEFAULT_SETTINGS = { sex: 'm', goal: 80, runType: 'pendel', speak: true };
+let db = { version: 1, settings: { ...DEFAULT_SETTINGS }, runs: [], draft: null };
+let storageOK = true;
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) {
+    const d = JSON.parse(raw);
+    db = { version: 1, settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, runs: Array.isArray(d.runs) ? d.runs : [], draft: d.draft || null };
+  }
+  localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test');
+} catch (e) { storageOK = false; }
+function persist() {
+  if (!storageOK) return;
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { storageOK = false; $('#storage-warn').classList.add('on'); }
+}
+if (!storageOK) $('#storage-warn').classList.add('on');
+
+/* =========================================================
+   Formular lesen und auswerten
+   ========================================================= */
+const F = {
+  date: $('#f-date'), note: $('#f-note'),
+  jump: [0, 1, 2].map(i => $('#f-jump-' + i)),
+  ball: [0, 1, 2].map(i => $('#f-ball-' + i)),
+  legL: $('#f-legL'), legR: $('#f-legR'), core: $('#f-core'),
+  runMin: $('#f-runmin'), runSec: $('#f-runsec')
+};
+const runTypeInput = () => $('input[name="runtype"]:checked');
+
+function readForm() {
+  return {
+    date: F.date.value, note: F.note.value,
+    jump: F.jump.map(i => i.value), ball: F.ball.map(i => i.value),
+    legL: F.legL.value, legR: F.legR.value, core: F.core.value,
+    runType: runTypeInput() ? runTypeInput().value : db.settings.runType,
+    runMin: F.runMin.value, runSec: F.runSec.value
+  };
+}
+function writeForm(r) {
+  F.date.value = r.date || todayISO();
+  F.note.value = r.note || '';
+  F.jump.forEach((el, i) => el.value = (r.jump && r.jump[i] != null) ? r.jump[i] : '');
+  F.ball.forEach((el, i) => el.value = (r.ball && r.ball[i] != null) ? r.ball[i] : '');
+  F.legL.value = r.legL ?? ''; F.legR.value = r.legR ?? ''; F.core.value = r.core ?? '';
+  const rt = r.runType || db.settings.runType;
+  ($('#f-rt-' + rt) || $('#f-rt-pendel')).checked = true;
+  if (r.runTime != null) { F.runMin.value = Math.floor(r.runTime / 60); F.runSec.value = r.runTime % 60; }
+  else { F.runMin.value = r.runMin ?? ''; F.runSec.value = r.runSec ?? ''; }
+}
+function runToForm(run) {
+  const f = v => v == null ? '' : String(v);
+  return {
+    date: run.date, note: run.note,
+    jump: (run.jump || []).map(v => v == null ? '' : Number(v).toFixed(2)),
+    ball: (run.ball || []).map(v => v == null ? '' : Number(v).toFixed(2)),
+    legL: f(run.legL), legR: f(run.legR), core: f(run.core),
+    runType: run.runType, runTime: run.runTime
+  };
+}
+
+/* Formular → Durchlauf (Zahlen) inkl. Fehler */
+function formToRun(raw) {
+  const invalid = new Set(), msg = {};
+  const dist = (v, id, cmFrom, max) => {
+    let n = num(v);
+    if (n == null) return null;
+    if (isNaN(n)) { invalid.add(id); return null; }
+    if (n >= cmFrom) n = n / 100;
+    if (n > max) { invalid.add(id); return null; }
+    return Math.round(n * 100) / 100;
+  };
+  const jump = raw.jump.map((v, i) => dist(v, 'f-jump-' + i, 10, 4));
+  const ball = raw.ball.map((v, i) => dist(v, 'f-ball-' + i, 20, 15));
+  if (raw.jump.some((v, i) => invalid.has('f-jump-' + i))) msg.jump = 'Bitte in Metern eintragen, zum Beispiel 2.35.';
+  if (raw.ball.some((v, i) => invalid.has('f-ball-' + i))) msg.ball = 'Bitte in Metern eintragen, zum Beispiel 6.40.';
+
+  const leg = (v, id) => {
+    const n = num(v);
+    if (n == null) return null;
+    if (isNaN(n)) { invalid.add(id); return null; }
+    if (n > 60) { msg.balanceCap = true; return 60; }
+    return Math.round(n * 10) / 10;
+  };
+  const legL = leg(raw.legL, 'f-legL'), legR = leg(raw.legR, 'f-legR');
+  if (invalid.has('f-legL') || invalid.has('f-legR')) msg.balance = 'Bitte Sekunden eintragen, zum Beispiel 42.5.';
+
+  let core = numTime(raw.core);
+  if (core != null && isNaN(core)) { invalid.add('f-core'); core = null; msg.core = 'Bitte Sekunden eintragen, zum Beispiel 120.'; }
+  else if (core != null) core = Math.floor(core);
+
+  let runTime = null;
+  const rm = num(raw.runMin), rs = num(raw.runSec);
+  if (rm != null || rs != null) {
+    if ((rm != null && isNaN(rm)) || (rs != null && isNaN(rs))) {
+      if (rm != null && isNaN(rm)) invalid.add('f-runmin');
+      if (rs != null && isNaN(rs)) invalid.add('f-runsec');
+      msg.run = 'Bitte Minuten und Sekunden als Zahlen eintragen.';
+    } else {
+      runTime = Math.floor((rm || 0) * 60 + (rs || 0));
+    }
+  }
+  return {
+    run: { date: raw.date || todayISO(), note: (raw.note || '').trim(), jump, ball, legL, legR, core, runType: raw.runType === 'rund' ? 'rund' : 'pendel', runTime },
+    invalid, msg
+  };
+}
+
+/* Durchlauf → Werte, Punkte, Total */
+function evaluate(run) {
+  const best = arr => { const v = (arr || []).filter(x => x != null && isFinite(x)); return v.length ? Math.max(...v) : null; };
+  const jb = best(run.jump), bb = best(run.ball);
+  const vals = {
+    jump: jb == null ? null : Math.round(jb * 100),
+    ball: bb == null ? null : Math.round(bb * 100),
+    balance: (run.legL == null && run.legR == null) ? null : Math.round((run.legL || 0) * 10) + Math.round((run.legR || 0) * 10),
+    core: run.core == null ? null : run.core,
+    run: run.runTime == null ? null : run.runTime
+  };
+  const done = {
+    jump: vals.jump != null, ball: vals.ball != null,
+    balance: run.legL != null && run.legR != null,
+    core: vals.core != null, run: vals.run != null
+  };
+  const tableKey = { jump: 'jump', ball: 'ball', balance: 'balance', core: 'core', run: run.runType === 'rund' ? 'rund' : 'pendel' };
+  const pts = {};
+  let total = 0, count = 0;
+  DISCS.forEach(k => {
+    pts[k] = points(tableKey[k], vals[k]);
+    if (pts[k] != null) total += pts[k];
+    if (done[k]) count++;
+  });
+  return { vals, done, pts, total, count, complete: count === 5, tableKey };
+}
+
+/* Darstellung einer Leistung */
+function showVal(k, v, runType) {
+  if (v == null) return '–';
+  if (k === 'jump' || k === 'ball') return (v / 100).toFixed(2) + ' m';
+  if (k === 'balance') return fmt1(v / 10) + ' s';
+  if (k === 'core') return v + ' s';
+  if (k === 'run') return mmss(v) + ' min';
+  return String(v);
+}
+function showNeed(k, d) {
+  if (k === 'jump' || k === 'ball') return d + ' cm';
+  if (k === 'balance') return fmt1(d / 10) + ' s';
+  if (k === 'core') return d + ' s';
+  if (k === 'run') return d < 60 ? d + ' s' : mmss(d) + ' min';
+  return String(d);
+}
+
+/* =========================================================
+   Massband
+   ========================================================= */
+function tickSVG() {
+  let l = '';
+  for (let i = 1; i < 25; i++) l += `<line x1="${i * 10}" x2="${i * 10}" y1="0" y2="${i % 5 === 0 ? 13 : 7}"/>`;
+  return `<svg class="tape-ticks" viewBox="0 0 250 24" preserveAspectRatio="none" aria-hidden="true">${l}</svg>`;
+}
+function bandStrip(segments, max) {
+  return '<div class="tape-bands" aria-hidden="true">' + segments.map(s => `<i style="width:${(s.w / max) * 100}%;background:${BAND_COLOR[s.band]}"></i>`).join('') + '</div>';
+}
+function buildTape(el, kind) {
+  const isTotal = kind === 'total';
+  const segs = isTotal
+    ? TOTAL_BANDS.map(b => ({ band: b.band, w: (b.to === 125 ? 125 : b.to + 1) - b.from }))
+    : [{ band: 0, w: 1 }, { band: 1, w: 6 }, { band: 2, w: 6 }, { band: 3, w: 3 }, { band: 4, w: 4 }, { band: 5, w: 5 }];
+  const max = isTotal ? 125 : 25;
+  const labels = isTotal ? [25, 50, 75, 100, 125] : [5, 10, 15, 20, 25];
+  el.innerHTML = `<div class="tape-strip">${'<div class="tape-earned"></div>'}${tickSVG()}</div>${bandStrip(segs, max)}${isTotal ? '<div class="marks"></div>' : ''}<div class="needle"></div><div class="tape-labels" aria-hidden="true">${labels.map(n => `<span style="left:${n / max * 100}%">${n}</span>`).join('')}</div>`;
+}
+function setTape(el, frac) {
+  const earned = $('.tape-earned', el), needle = $('.needle', el);
+  if (frac == null) { el.classList.remove('has'); earned.style.width = '0'; return; }
+  const pct = Math.max(0, Math.min(1, frac)) * 100;
+  el.classList.add('has');
+  earned.style.width = pct + '%';
+  needle.style.left = pct + '%';
+}
+$$('.tape[data-tape]').forEach(el => buildTape(el, 'disc'));
+buildTape($('#total-tape'), 'total');
+
+/* =========================================================
+   Erfassen: Live-Auswertung
+   ========================================================= */
+let editingId = null;
+let draftTimer = 0;
+
+function update(opts = {}) {
+  const raw = readForm();
+  const { run, invalid, msg } = formToRun(raw);
+  const ev = evaluate(run);
+
+  $$('#form .inp').forEach(i => i.setAttribute('aria-invalid', invalid.has(i.id) ? 'true' : 'false'));
+
+  ['jump', 'ball'].forEach(k => {
+    const arr = run[k]; const b = Math.max(...arr.map(v => v == null ? -1 : v));
+    F[k].forEach((el, i) => el.classList.toggle('best', b > 0 && arr.filter(v => v != null).length > 1 && arr[i] === b));
+  });
+
+  DISCS.forEach(k => {
+    const p = ev.pts[k], box = $('#p-' + k), band = bandOf(p);
+    box.classList.toggle('empty', p == null);
+    box.dataset.band = band ? band.band : '';
+    $('.n', box).textContent = p == null ? '–' : p;
+    $('.l', box).textContent = p == null ? 'Punkte' : band.label;
+    setTape($(`.tape[data-tape="${k}"]`), p == null ? null : tapePos(ev.tableKey[k], ev.vals[k]) / 25);
+
+    const hint = $('#h-' + k + '-hint');
+    let h = '';
+    if (msg[k]) h = `<span class="err">${esc(msg[k])}</span>`;
+    else if (p != null) {
+      const t = TABLE[ev.tableKey[k]], v = ev.vals[k];
+      const parts = [];
+      if (k === 'jump' || k === 'ball') parts.push(`Bester Versuch <b>${showVal(k, v)}</b>`);
+      if (k === 'balance') parts.push(`Summe <b>${showVal(k, v)}</b>`);
+      if (k === 'run') {
+        const d = distAt(v), seg = Math.min(Math.floor(d / 10), BEEPS.length - 2);
+        parts.push(`ca. <b>${fmtInt(d)} m</b>, Endtempo <b>${fmt1(speedAtSeg(seg))} km/h</b>`);
+      }
+      if (p < 25) parts.push(`noch <b>${showNeed(k, t[p] - v)}</b> bis ${p + 1} ${p + 1 === 1 ? 'Punkt' : 'Punkte'}`);
+      else parts.push('<b>Maximum erreicht</b>');
+      h = parts.join(', ') + '.';
+      h = h.charAt(0).toUpperCase() + h.slice(1);
+      if (k === 'balance' && !ev.done.balance) h += ` <span class="err">${run.legL == null ? 'Linkes' : 'Rechtes'} Bein fehlt noch.</span>`;
+      if (k === 'balance' && msg.balanceCap) h += ' Pro Bein zählen höchstens 60 s.';
+    } else if (k === 'run') {
+      h = `Tabelle: ${RUN_NAMES[ev.tableKey.run]}. 1 Punkt ab ${mmss(TABLE[ev.tableKey.run][0])} min.`;
+    }
+    hint.innerHTML = h;
+  });
+
+  renderBoard(ev);
+  $('#live-n').textContent = ev.total;
+
+  if (opts.save !== false) {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => { db.draft = readForm(); db.draft.editingId = editingId; persist(); }, 300);
+  }
+  return { run, ev, invalid };
+}
+
+function renderBoard(ev) {
+  const s = db.settings;
+  $('#b-total').textContent = ev.total;
+  const tb = totalBandOf(ev.total);
+  const ratingEl = $('#b-rating');
+  if (ev.count === 0) {
+    ratingEl.innerHTML = '<span class="dot"></span>–';
+  } else if (!ev.complete) {
+    ratingEl.innerHTML = `<span class="dot" style="background:#5D7566"></span>unvollständig`;
+  } else {
+    ratingEl.innerHTML = `<span class="dot" style="background:${BAND_COLOR[tb.band]}"></span>${tb.label}`;
+  }
+  $('#b-count').textContent = `${ev.count} von 5 Disziplinen`;
+  const tape = $('#total-tape');
+  setTape(tape, ev.count ? ev.total / 125 : null);
+  if (!ev.count) { tape.classList.remove('has'); }
+  const aw = AWARDS[s.sex] || AWARDS.m;
+  $('.marks', tape).innerHTML = aw.map(a => `<span class="mark" style="left:${a.pts / 125 * 100}%" title="${esc(a.name)} ab ${a.pts}"></span>`).join('')
+    + (s.goal > 0 ? `<span class="mark goal" style="left:${Math.min(125, s.goal) / 125 * 100}%" title="Ziel ${s.goal}"></span>` : '');
+
+  $('#b-awards').innerHTML = aw.map(a => {
+    const got = ev.complete && ev.total >= a.pts;
+    const need = a.pts - ev.total;
+    return `<li class="${got ? 'got' : ''}"><span class="chk"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg></span><span class="aw-name">${esc(a.name)}</span><span class="aw-pts">${got ? 'erreicht' : (need > 0 && ev.count > 0 ? `ab ${a.pts}, noch ${need}` : `ab ${a.pts}`)}</span></li>`;
+  }).join('');
+
+  const notes = [];
+  if (s.goal > 0 && ev.count === 0) notes.push(`Dein Ziel: <b>${s.goal} Punkte</b>.`);
+  else if (s.goal > 0) {
+    const d = s.goal - ev.total;
+    notes.push(d > 0 ? `Dein Ziel <b>${s.goal} Punkte</b>: es fehlen noch <b>${d}</b>.` : `Dein Ziel <b>${s.goal} Punkte</b> ist erreicht${ev.complete ? '' : ' (bisher erfasste Disziplinen)'}.`);
+  }
+  const doneKeys = DISCS.filter(k => ev.pts[k] != null);
+  if (doneKeys.length >= 2) {
+    const low = doneKeys.reduce((a, b) => ev.pts[b] < ev.pts[a] ? b : a);
+    notes.push(`Tiefster Wert: <b>${NAMES[low]}</b> mit ${ev.pts[low]} ${ev.pts[low] === 1 ? 'Punkt' : 'Punkten'}.`);
+  }
+  if (ev.count > 0 && !ev.complete) notes.push('Auszeichnungen zählen erst, wenn alle fünf Disziplinen eingetragen sind.');
+  if (ev.count === 0) notes.push('Trag deine Resultate ein. Die Punkte erscheinen sofort.');
+  $('#b-notes').innerHTML = notes.map(n => `<p>${n}</p>`).join('');
+}
+
+/* Speichern */
+$('#form').addEventListener('input', () => update());
+$('#form').addEventListener('change', () => update());
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const { run, ev, invalid } = update({ save: false });
+  const m = $('#form-msg');
+  if (invalid.size) { m.textContent = 'Bitte zuerst die rot markierten Felder korrigieren.'; return; }
+  if (ev.count === 0 && DISCS.every(k => ev.pts[k] == null)) { m.textContent = 'Trag mindestens eine Disziplin ein.'; return; }
+  m.textContent = '';
+  const now = new Date().toISOString();
+  let id;
+  if (editingId && db.runs.some(r => r.id === editingId)) {
+    id = editingId;
+    const i = db.runs.findIndex(r => r.id === id);
+    db.runs[i] = { ...db.runs[i], ...run, id, updated: now };
+  } else {
+    id = uid();
+    db.runs.push({ ...run, id, created: now, updated: now });
+  }
+  const wasEditing = !!editingId;
+  setEditing(null);
+  db.draft = null;
+  resetForm(run.runType);
+  persist();
+  location.hash = '#verlauf';
+  renderHistory(id);
+  toast(wasEditing ? 'Änderungen gespeichert' : 'Durchlauf gespeichert');
+});
+
+function resetForm(keepRunType) {
+  writeForm({ date: todayISO(), runType: keepRunType || db.settings.runType });
+  update();
+}
+$('#clear-btn').addEventListener('click', () => {
+  const before = readForm(), beforeEdit = editingId;
+  resetForm(before.runType);
+  setEditing(null);
+  update();
+  toast('Formular geleert', 'Rückgängig', () => { writeForm(before); setEditing(beforeEdit); update(); });
+});
+
+function setEditing(id) {
+  editingId = id;
+  const run = id && db.runs.find(r => r.id === id);
+  $('#editing').classList.toggle('on', !!run);
+  if (run) $('#editing-text').textContent = `Du bearbeitest den Durchlauf vom ${fmtDate(run.date, true)}.`;
+  $('#save-label').textContent = run ? 'Änderungen speichern' : 'Durchlauf speichern';
+}
+$('#edit-cancel').addEventListener('click', () => {
+  setEditing(null); resetForm(); toast('Bearbeiten abgebrochen');
+});
+
+/* =========================================================
+   Verlauf
+   ========================================================= */
+const sortedRuns = () => [...db.runs].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.created || '').localeCompare(b.created || ''));
+
+function renderHistory(flashId) {
+  const runs = sortedRuns();
+  const has = runs.length > 0;
+  $('#hist-empty').hidden = has;
+  $('#hist-body').hidden = !has;
+  if (!has) { $('#hist-sum').textContent = ''; return; }
+  const evs = runs.map(r => ({ r, ev: evaluate(r) }));
+  const complete = evs.filter(x => x.ev.complete);
+  const bestTotal = complete.length ? Math.max(...complete.map(x => x.ev.total)) : null;
+  $('#hist-sum').textContent = `${runs.length} ${runs.length === 1 ? 'Durchlauf' : 'Durchläufe'} gespeichert` + (bestTotal != null ? `, bestes Total ${bestTotal} Punkte.` : '.');
+
+  $('#chart').innerHTML = chartSVG(evs);
+  const aw = AWARDS[db.settings.sex] || AWARDS.m;
+  $('#chart-legend').innerHTML = `<span><i class="t"></i>Total</span><span><i></i>Auszeichnungen (${aw.map(a => a.pts).join(', ')})</span>` + (db.settings.goal > 0 ? `<span><i class="g"></i>Ziel ${db.settings.goal}</span>` : '');
+  $('#chart-note').textContent = evs.length < 2 ? 'Ab zwei Durchläufen siehst du eine Linie.' : (evs.some(x => !x.ev.complete) ? 'Hohle Punkte: unvollständige Durchläufe.' : '');
+
+  // Bestwerte
+  let rows = `<thead><tr><th>Disziplin</th><th>Bestwert</th><th>Verlauf</th><th style="text-align:right">Punkte</th></tr></thead><tbody>`;
+  DISCS.forEach(k => {
+    let best = null;
+    evs.forEach(x => {
+      const p = x.ev.pts[k];
+      if (p == null) return;
+      if (!best || p > best.p || (p === best.p && x.ev.vals[k] > best.v)) best = { p, v: x.ev.vals[k], r: x.r };
+    });
+    const series = evs.map(x => x.ev.pts[k]);
+    const extra = best && k === 'run' ? ', ' + RUN_NAMES[best.r.runType] : '';
+    rows += `<tr><td>${NAMES[k]}</td><td class="v">${best ? showVal(k, best.v) : '–'}${best ? `<small>${fmtDate(best.r.date)}${extra}</small>` : ''}</td><td>${sparkSVG(series)}</td><td class="p">${best ? best.p : '–'}</td></tr>`;
+  });
+  $('#best').innerHTML = rows + '</tbody>';
+
+  // Liste
+  const list = $('#runs');
+  list.innerHTML = [...evs].reverse().map(({ r, ev }) => {
+    const tb = totalBandOf(ev.total);
+    const rating = ev.complete ? tb.label : `unvollständig, ${ev.count} von 5`;
+    const bars = DISCS.map(k => {
+      const p = ev.pts[k];
+      return `<div class="bar"><span>${SHORT[k]}</span><div class="track"><div class="fill" style="width:${(p || 0) / 25 * 100}%;background:${p == null ? 'transparent' : BAND_COLOR[bandOf(p).band]}"></div></div><b>${p == null ? '–' : p}</b></div>`;
+    }).join('');
+    const det = [
+      ['Standweitsprung', (r.jump || []).filter(v => v != null).map(v => v.toFixed(2)).join(' / ') || '–', ev.vals.jump != null ? ` (bester ${showVal('jump', ev.vals.jump)})` : ''],
+      ['Medizinballstoss', (r.ball || []).filter(v => v != null).map(v => v.toFixed(2)).join(' / ') || '–', ev.vals.ball != null ? ` (bester ${showVal('ball', ev.vals.ball)})` : ''],
+      ['Einbeinstand', `links ${r.legL != null ? fmt1(r.legL) + ' s' : '–'}, rechts ${r.legR != null ? fmt1(r.legR) + ' s' : '–'}`, ev.vals.balance != null ? ` (Summe ${showVal('balance', ev.vals.balance)})` : ''],
+      ['Rumpfkrafttest', r.core != null ? r.core + ' s' : '–', ''],
+      ['Ausdauerlauf', r.runTime != null ? mmss(r.runTime) + ' min' : '–', r.runTime != null ? ` (${RUN_NAMES[r.runType]}, ca. ${fmtInt(distAt(r.runTime))} m)` : '']
+    ].map(([a, b, c]) => `<dt>${a}</dt><dd>${esc(b)}${esc(c)}</dd>`).join('');
+    return `<li class="run${r.id === flashId ? ' flash' : ''}" data-id="${esc(r.id)}">
+      <div class="run-top">
+        <div><div class="run-date">${fmtDate(r.date, true)}</div>${r.note ? `<div class="run-note">${esc(r.note)}</div>` : ''}</div>
+        <div class="run-tot"><b class="num">${ev.total}</b><span> / 125</span><small>${rating}</small></div>
+      </div>
+      <div class="bars">${bars}</div>
+      <details><summary>Einzelwerte</summary><dl>${det}</dl></details>
+      <div class="run-actions"><button class="btn ghost" type="button" data-act="edit">Bearbeiten</button><button class="btn ghost" type="button" data-act="dup">Als Vorlage nutzen</button><button class="btn danger" type="button" data-act="del">Löschen</button></div>
+    </li>`;
+  }).join('');
+  if (flashId) {
+    const el = list.querySelector(`[data-id="${CSS.escape(flashId)}"]`);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }), 60);
+  }
+}
+
+$('#runs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.closest('.run').dataset.id;
+  const run = db.runs.find(r => r.id === id);
+  if (!run) return;
+  const act = btn.dataset.act;
+  if (act === 'edit') {
+    writeForm(runToForm(run)); setEditing(id); update(); location.hash = '#erfassen';
+    window.scrollTo(0, 0);
+  } else if (act === 'dup') {
+    const f = runToForm(run); f.date = todayISO(); f.note = '';
+    writeForm(f); setEditing(null); update(); location.hash = '#erfassen'; window.scrollTo(0, 0);
+    toast('Werte übernommen, Datum auf heute gesetzt');
+  } else if (act === 'del') {
+    if (!btn.classList.contains('armed')) { arm(btn, 'Wirklich löschen?'); return; }
+    const idx = db.runs.findIndex(r => r.id === id);
+    const removed = db.runs.splice(idx, 1)[0];
+    if (editingId === id) setEditing(null);
+    persist(); renderHistory();
+    toast('Durchlauf gelöscht', 'Rückgängig', () => { db.runs.push(removed); persist(); renderHistory(removed.id); });
+  }
+});
+
+function arm(btn, label) {
+  const orig = btn.textContent;
+  btn.classList.add('armed'); btn.textContent = label;
+  setTimeout(() => { btn.classList.remove('armed'); btn.textContent = orig; }, 4000);
+}
+
+function chartSVG(evs) {
+  const W = 640, H = 270, L = 34, R = 14, T = 14, B = 34;
+  const n = evs.length;
+  const x = i => n === 1 ? (L + (W - L - R) / 2) : L + i * (W - L - R) / (n - 1);
+  const y = v => T + (1 - v / 125) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gesamtpunkte pro Durchlauf">`;
+  for (let v = 0; v <= 125; v += 25) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E7E0"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  (AWARDS[db.settings.sex] || AWARDS.m).forEach(a => {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(a.pts)}" y2="${y(a.pts)}" stroke="#9AA59C" stroke-dasharray="5 5"/>`;
+  });
+  if (db.settings.goal > 0) s += `<line x1="${L}" x2="${W - R}" y1="${y(db.settings.goal)}" y2="${y(db.settings.goal)}" stroke="#C3302A" stroke-width="2"/>`;
+  if (n > 1) s += `<polyline fill="none" stroke="#1E3326" stroke-width="2.5" stroke-linejoin="round" points="${evs.map((e, i) => x(i) + ',' + y(e.ev.total)).join(' ')}"/>`;
+  const step = Math.max(1, Math.ceil(n / 7));
+  evs.forEach((e, i) => {
+    const cx = x(i), cy = y(e.ev.total);
+    s += e.ev.complete
+      ? `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#1E3326" stroke="#fff" stroke-width="2"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="5" fill="#fff" stroke="#1E3326" stroke-width="2"/>`;
+    if (n <= 14) s += `<text x="${cx}" y="${cy - 11}" text-anchor="middle" style="fill:#1E3326;font-weight:700">${e.ev.total}</text>`;
+    if (i % step === 0 || i === n - 1) s += `<text x="${cx}" y="${H - 12}" text-anchor="${n > 1 && i === 0 ? 'start' : (n > 1 && i === n - 1 ? 'end' : 'middle')}">${fmtDate(e.r.date)}</text>`;
+  });
+  return s + '</svg>';
+}
+function sparkSVG(series) {
+  const pts = series.map((p, i) => ({ p, i })).filter(o => o.p != null);
+  if (!pts.length) return '<svg class="spark" viewBox="0 0 84 26"></svg>';
+  const n = series.length;
+  const x = i => n === 1 ? 42 : 3 + i * 78 / (n - 1);
+  const y = p => 23 - p / 25 * 20;
+  let s = `<svg class="spark" viewBox="0 0 84 26" aria-hidden="true"><line x1="0" x2="84" y1="23" y2="23" stroke="#E3E7E0"/>`;
+  if (pts.length > 1) s += `<polyline fill="none" stroke="#1E3326" stroke-width="1.6" points="${pts.map(o => x(o.i) + ',' + y(o.p)).join(' ')}"/>`;
+  const last = pts[pts.length - 1];
+  s += `<circle cx="${x(last.i)}" cy="${y(last.p)}" r="2.6" fill="#C3302A"/>`;
+  return s + '</svg>';
+}
+
+/* Export / Import */
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#exp-json').addEventListener('click', () => {
+  download(`fta-rechner-${todayISO()}.json`, JSON.stringify({ app: 'fta-rechner', version: 1, exported: new Date().toISOString(), settings: db.settings, runs: db.runs }, null, 2), 'application/json');
+  toast('Sicherung heruntergeladen');
+});
+$('#exp-csv').addEventListener('click', () => {
+  const head = ['Datum', 'Notiz', 'Sprung 1', 'Sprung 2', 'Sprung 3', 'Sprung Punkte', 'Ball 1', 'Ball 2', 'Ball 3', 'Ball Punkte', 'Einbein links', 'Einbein rechts', 'Einbein Punkte', 'Rumpf s', 'Rumpf Punkte', 'Lauf Variante', 'Lauf Zeit', 'Lauf Punkte', 'Total', 'Vollständig'];
+  const c = v => v == null ? '' : String(v);
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = sortedRuns().map(r => {
+    const ev = evaluate(r);
+    return [r.date, q(r.note || ''), ...[0, 1, 2].map(i => c(r.jump && r.jump[i])), c(ev.pts.jump), ...[0, 1, 2].map(i => c(r.ball && r.ball[i])), c(ev.pts.ball), c(r.legL), c(r.legR), c(ev.pts.balance), c(r.core), c(ev.pts.core), RUN_NAMES[r.runType] || '', r.runTime != null ? mmss(r.runTime) : '', c(ev.pts.run), ev.total, ev.complete ? 'ja' : 'nein'].join(';');
+  });
+  download(`fta-rechner-${todayISO()}.csv`, String.fromCharCode(0xFEFF) + [head.join(';'), ...lines].join('\r\n'), 'text/csv;charset=utf-8');
+  toast('CSV heruntergeladen');
+});
+$('#imp-json').addEventListener('click', () => $('#imp-file').click());
+$('#imp-json2').addEventListener('click', () => $('#imp-file').click());
+$('#imp-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data) ? data : data.runs;
+    if (!Array.isArray(list)) throw new Error('format');
+    const numOrNull = v => (v == null || v === '' || !isFinite(+v)) ? null : +v;
+    let added = 0;
+    list.forEach(r => {
+      if (!r || typeof r !== 'object') return;
+      const clean = {
+        id: typeof r.id === 'string' && r.id ? r.id : uid(),
+        date: typeof r.date === 'string' ? r.date.slice(0, 10) : todayISO(),
+        note: typeof r.note === 'string' ? r.note.slice(0, 80) : '',
+        jump: [0, 1, 2].map(i => numOrNull(r.jump && r.jump[i])),
+        ball: [0, 1, 2].map(i => numOrNull(r.ball && r.ball[i])),
+        legL: numOrNull(r.legL), legR: numOrNull(r.legR), core: numOrNull(r.core),
+        runType: r.runType === 'rund' ? 'rund' : 'pendel', runTime: numOrNull(r.runTime),
+        created: r.created || new Date().toISOString(), updated: r.updated || new Date().toISOString()
+      };
+      if (db.runs.some(x => x.id === clean.id)) return;
+      db.runs.push(clean); added++;
+    });
+    persist(); renderHistory();
+    toast(added ? `${added} ${added === 1 ? 'Durchlauf' : 'Durchläufe'} geladen` : 'Keine neuen Durchläufe in der Datei');
+  } catch (err) {
+    toast('Diese Datei ist keine Sicherung vom FTA Rechner.');
+  }
+});
+$('#del-all').addEventListener('click', e => {
+  const btn = e.currentTarget;
+  if (!btn.classList.contains('armed')) { arm(btn, 'Wirklich alle löschen?'); return; }
+  const backup = db.runs.slice();
+  db.runs = []; setEditing(null); persist(); renderHistory();
+  toast('Alle Durchläufe gelöscht', 'Rückgängig', () => { db.runs = backup; persist(); renderHistory(); });
+});
+
+/* =========================================================
+   Tabelle
+   ========================================================= */
+function renderTable() {
+  const run = formToRun(readForm()).run, ev = evaluate(run);
+  const hitPts = {
+    jump: ev.pts.jump, ball: ev.pts.ball, balance: ev.pts.balance, core: ev.pts.core,
+    rund: run.runType === 'rund' ? ev.pts.run : null, pendel: run.runType === 'pendel' ? ev.pts.run : null
+  };
+  const cols = [
+    ['jump', 'Standweit&shy;sprung (m)', v => (v / 100).toFixed(2)],
+    ['ball', 'Medizinball&shy;stoss (m)', v => (v / 100).toFixed(2)],
+    ['balance', 'Einbein&shy;stand (s)', v => v / 10],
+    ['core', 'Rumpf&shy;kraft (s)', v => v],
+    ['rund', 'Lauf Rund&shy;bahn (min)', mmss],
+    ['pendel', 'Lauf Pendel&shy;lauf (min)', mmss]
+  ];
+  let h = `<caption class="sr">Punktetabelle Fitnesstest der Armee, Ausgabe 2025</caption><thead><tr><th class="bandh" style="text-align:left">Stufe</th><th class="ph" style="text-align:center">Punkte</th>${cols.map(c => `<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>`;
+  for (let p = 25; p >= 1; p--) {
+    const b = bandOf(p);
+    h += '<tr>';
+    if (p === b.to) h += `<td class="band" rowspan="${b.to - b.from + 1}" style="border-left-color:${BAND_COLOR[b.band]}">${b.label}</td>`;
+    h += `<td class="p" style="border-left-color:${BAND_COLOR[b.band]}">${p}</td>`;
+    cols.forEach(([k, , f]) => { h += `<td class="${hitPts[k] === p ? 'hit' : ''}">${f(TABLE[k][p - 1])}</td>`; });
+    h += '</tr>';
+  }
+  $('#ptable').innerHTML = h + '</tbody>';
+
+  $('#t-bands').innerHTML = `<thead><tr><th>Bewertung</th><th class="r">Gesamtpunkte</th><th class="r">pro Disziplin</th></tr></thead><tbody>` +
+    [...TOTAL_BANDS].reverse().map(b => {
+      const d = BANDS.find(x => x.band === b.band);
+      return `<tr><td><span class="dot" style="background:${BAND_COLOR[b.band]}"></span>${b.label}${b.derived ? ' *' : ''}</td><td class="r">${b.from}–${b.to}</td><td class="r">${d.from}–${d.to}</td></tr>`;
+    }).join('') + '</tbody>';
+  $('#t-awards').innerHTML = `<thead><tr><th>Auszeichnung</th><th class="r">Männer</th><th class="r">Frauen</th></tr></thead><tbody>` +
+    AWARDS.m.map((a, i) => `<tr><td>${a.name}</td><td class="r">${a.pts}</td><td class="r">${AWARDS.w[i].pts}</td></tr>`).join('') + '</tbody>';
+}
+
+/* =========================================================
+   Einstellungen
+   ========================================================= */
+function syncSettingsUI() {
+  const s = db.settings;
+  ($('#s-' + s.sex) || $('#s-m')).checked = true;
+  $('#s-goal').value = s.goal;
+  ($('#s-rt-' + s.runType) || $('#s-rt-pendel')).checked = true;
+  $('#speak').checked = !!s.speak;
+  ($('#tr-' + s.runType) || $('#tr-pendel')).checked = true;
+}
+$$('input[name="sex"]').forEach(i => i.addEventListener('change', () => { db.settings.sex = i.value; persist(); update({ save: false }); renderHistory(); }));
+$('#s-goal').addEventListener('input', e => {
+  const v = Math.round(num(e.target.value));
+  db.settings.goal = isFinite(v) ? Math.max(0, Math.min(125, v)) : 0;
+  persist(); update({ save: false }); renderHistory();
+});
+$$('input[name="srt"]').forEach(i => i.addEventListener('change', () => { db.settings.runType = i.value; persist(); }));
+$('#speak').addEventListener('change', e => { db.settings.speak = e.target.checked; persist(); });
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+const VIEWS = ['erfassen', 'verlauf', 'tabelle', 'timer', 'infos'];
+function route() {
+  const v = location.hash.replace('#', '');
+  const view = VIEWS.includes(v) ? v : 'erfassen';
+  $$('.view').forEach(el => el.classList.toggle('on', el.dataset.view === view));
+  $$('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
+  $('#live').hidden = view !== 'erfassen';
+  if (view === 'tabelle') renderTable();
+  if (view === 'verlauf') renderHistory();
+  document.title = (view === 'erfassen' ? '' : $(`.tabs a[data-view="${view}"]`).textContent.trim() + ' – ') + 'FTA Rechner – Fitnesstest der Armee';
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+
+/* =========================================================
+   Toast
+   ========================================================= */
+let toastTimer = 0;
+function toast(text, action, fn) {
+  const t = $('#toast'), b = $('#toast-btn');
+  $('#toast-text').textContent = text;
+  b.hidden = !action;
+  b.textContent = action || '';
+  b.onclick = action ? () => { t.classList.remove('on'); fn(); } : null;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), action ? 6000 : 3200);
+}
+
+/* =========================================================
+   Timer: Audio, Uhr, Wake Lock, Sprache
+   ========================================================= */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac = new AC(); }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  } catch (e) { return null; }
+}
+const clock = () => ac ? ac.currentTime : performance.now() / 1000;
+class Plan {
+  constructor() { this.nodes = []; }
+  beep(t, freq = 880, dur = 0.09, vol = 0.35) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+    this.nodes.push({ g, t });
+    if (this.nodes.length > 60) this.nodes = this.nodes.filter(n => n.t > clock() - 1);
+  }
+  cancel() { this.nodes.forEach(n => { try { n.g.disconnect(); } catch (e) {} }); this.nodes = []; }
+}
+let wake = null;
+async function keepAwake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && activeTimer) keepAwake(true); });
+function say(text) {
+  if (!db.settings.speak || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang));
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'de-CH'; u.rate = 1.05;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+let activeTimer = null;
+function takeOver(name) { if (activeTimer && activeTimer !== name) TIMERS[activeTimer].stop(true); activeTimer = name; keepAwake(true); }
+function release(name) { if (activeTimer === name) { activeTimer = null; keepAwake(false); } }
+function toForm(fill, msg) {
+  fill(); update();
+  toast(msg, 'Zum Formular', () => { location.hash = '#erfassen'; });
+}
+
+/* ---- Rumpfkraft ---- */
+const core = {
+  plan: new Plan(), running: false, t0: 0, next: 0, iv: 0, raf: 0, result: null,
+  start() {
+    takeOver('core'); audio();
+    this.plan.cancel(); this.result = null;
+    this.t0 = clock() + 3.2; this.next = 0; this.running = true;
+    [3, 2, 1].forEach(d => this.plan.beep(this.t0 - d, 523, 0.12));
+    this.iv = setInterval(() => this.schedule(), 200); this.schedule();
+    $('#tc-start').disabled = true; $('#tc-stop').disabled = false; $('#tc-take').disabled = true; $('#tc-res').textContent = '';
+    this.loop();
+  },
+  schedule() {
+    while (this.t0 + this.next <= clock() + 1.6) {
+      const t = this.t0 + this.next;
+      this.plan.beep(t, this.next === 0 ? 1046 : (this.next % 2 ? 784 : 988), this.next === 0 ? 0.25 : 0.08);
+      this.next++;
+    }
+  },
+  loop() {
+    if (!this.running) return;
+    const el = clock() - this.t0;
+    if (el < 0) {
+      $('#tc-time').textContent = Math.ceil(-el);
+      $('#tc-phase').textContent = 'Position einnehmen';
+      $('#tc-sub').textContent = 'Start in';
+      $('#tc-l').classList.remove('on'); $('#tc-r').classList.remove('on');
+    } else {
+      const s = Math.floor(el), p = points('core', s);
+      $('#tc-time').textContent = s;
+      $('#tc-phase').textContent = s % 2 === 0 ? 'Linken Fuss heben' : 'Rechten Fuss heben';
+      $('#tc-l').classList.toggle('on', s % 2 === 0); $('#tc-r').classList.toggle('on', s % 2 === 1);
+      $('#tc-sub').textContent = `${p} ${p === 1 ? 'Punkt' : 'Punkte'}` + (p < 25 ? `, nächster bei ${TABLE.core[p]} s` : ', Maximum');
+    }
+    this.raf = requestAnimationFrame(() => this.loop());
+  },
+  stop(silent) {
+    if (!this.running) return;
+    const el = clock() - this.t0;
+    this.running = false; clearInterval(this.iv); cancelAnimationFrame(this.raf); this.plan.cancel();
+    $('#tc-start').disabled = false; $('#tc-stop').disabled = true;
+    $('#tc-l').classList.remove('on'); $('#tc-r').classList.remove('on');
+    release('core');
+    if (el < 0 || silent) { $('#tc-time').textContent = '0'; $('#tc-phase').textContent = 'Abgebrochen'; $('#tc-sub').textContent = 'Sekunden'; return; }
+    this.result = Math.floor(el);
+    const p = points('core', this.result);
+    $('#tc-time').textContent = this.result;
+    $('#tc-phase').textContent = 'Gestoppt';
+    $('#tc-res').innerHTML = `Resultat <b>${this.result} s</b>, das gibt <b>${p} ${p === 1 ? 'Punkt' : 'Punkte'}</b>.`;
+    $('#tc-take').disabled = false;
+  }
+};
+$('#tc-start').addEventListener('click', () => core.start());
+$('#tc-stop').addEventListener('click', () => core.stop());
+$('#tc-take').addEventListener('click', () => toForm(() => { F.core.value = core.result; }, `Rumpfkraft ${core.result} s übernommen`));
+
+/* ---- Einbeinstand ---- */
+const bal = {
+  plan: new Plan(), running: false, t0: 0, raf: 0, leg: 'L', res: { L: null, R: null }, said: {},
+  setLeg(l) {
+    if (this.running) return;
+    this.leg = l;
+    $('#tb-legL').setAttribute('aria-pressed', l === 'L'); $('#tb-legR').setAttribute('aria-pressed', l === 'R');
+    $('#tb-phase').textContent = (l === 'L' ? 'Linkes' : 'Rechtes') + ' Bein bereit';
+    $('#tb-time').textContent = '0.0'; $('#tb-sub').textContent = 'Sekunden';
+  },
+  start() {
+    takeOver('bal'); audio();
+    this.plan.cancel(); this.said = {};
+    this.t0 = clock() + 3.2; this.running = true;
+    [3, 2, 1].forEach(d => this.plan.beep(this.t0 - d, 523, 0.12));
+    this.plan.beep(this.t0, 1046, 0.3);
+    [10, 20].forEach(s => { this.plan.beep(this.t0 + s, 880, 0.1); this.plan.beep(this.t0 + s + 0.16, 880, 0.1); });
+    [0, 0.18, 0.36].forEach(d => this.plan.beep(this.t0 + 60 + d, 1318, 0.12));
+    $('#tb-start').disabled = true; $('#tb-stop').disabled = false;
+    this.loop();
+  },
+  loop() {
+    if (!this.running) return;
+    const el = clock() - this.t0;
+    if (el < 0) {
+      $('#tb-time').textContent = Math.ceil(-el);
+      $('#tb-phase').textContent = (this.leg === 'L' ? 'Linkes' : 'Rechtes') + ' Bein, Position einnehmen';
+      $('#tb-sub').textContent = 'Start in';
+    } else if (el >= 60) {
+      this.stop(false, 60); return;
+    } else {
+      $('#tb-time').textContent = fmt1(Math.floor(el * 10) / 10);
+      $('#tb-sub').textContent = 'Sekunden, maximal 60';
+      if (el < 10) $('#tb-phase').textContent = 'Augen offen';
+      else if (el < 20) { $('#tb-phase').textContent = 'Augen geschlossen'; if (!this.said[10]) { this.said[10] = 1; say('Augen schliessen'); } }
+      else { $('#tb-phase').textContent = 'Augen zu, Kopf in den Nacken'; if (!this.said[20]) { this.said[20] = 1; say('Kopf in den Nacken'); } }
+    }
+    this.raf = requestAnimationFrame(() => this.loop());
+  },
+  stop(silent, forced) {
+    if (!this.running) return;
+    const el = forced != null ? forced : clock() - this.t0;
+    this.running = false; cancelAnimationFrame(this.raf);
+    if (forced == null) this.plan.cancel();
+    $('#tb-start').disabled = false; $('#tb-stop').disabled = true;
+    release('bal');
+    if (el < 0 || silent) { this.plan.cancel(); this.setLeg(this.leg); $('#tb-phase').textContent = 'Abgebrochen'; return; }
+    const v = Math.min(60, Math.floor(el * 10) / 10);
+    this.res[this.leg] = v;
+    $('#tb-res' + this.leg).textContent = fmt1(v) + ' s';
+    $('#tb-time').textContent = fmt1(v);
+    if (forced != null) say('Maximum erreicht');
+    this.renderRes();
+    if (this.leg === 'L' && this.res.R == null) { this.setLeg('R'); $('#tb-time').textContent = fmt1(v); $('#tb-phase').textContent = 'Links ' + fmt1(v) + ' s. Jetzt rechtes Bein'; }
+    else $('#tb-phase').textContent = 'Gestoppt';
+  },
+  renderRes() {
+    const { L, R } = this.res;
+    if (L == null && R == null) { $('#tb-res').textContent = ''; $('#tb-take').disabled = true; return; }
+    const sum = Math.round((L || 0) * 10) + Math.round((R || 0) * 10), p = points('balance', sum);
+    $('#tb-res').innerHTML = `Summe <b>${fmt1(sum / 10)} s</b>, das gibt <b>${p} ${p === 1 ? 'Punkt' : 'Punkte'}</b>` + (L == null || R == null ? ' (ein Bein fehlt noch).' : '.');
+    $('#tb-take').disabled = false;
+  }
+};
+$('#tb-start').addEventListener('click', () => bal.start());
+$('#tb-stop').addEventListener('click', () => bal.stop());
+$('#tb-legL').addEventListener('click', () => bal.setLeg('L'));
+$('#tb-legR').addEventListener('click', () => bal.setLeg('R'));
+$('#tb-take').addEventListener('click', () => toForm(() => {
+  if (bal.res.L != null) F.legL.value = fmt1(bal.res.L);
+  if (bal.res.R != null) F.legR.value = fmt1(bal.res.R);
+}, 'Einbeinstand übernommen'));
+
+/* ---- Ausdauerlauf ---- */
+const runT = {
+  plan: new Plan(), running: false, t0: 0, k: 1, iv: 0, raf: 0, result: null,
+  type() { return ($('input[name="trt"]:checked') || {}).value === 'rund' ? 'rund' : 'pendel'; },
+  start() {
+    takeOver('run'); audio();
+    this.plan.cancel(); this.result = null;
+    this.t0 = clock() + 5.2; this.k = 1; this.running = true;
+    [5, 4, 3, 2, 1].forEach(d => this.plan.beep(this.t0 - d, 523, 0.12));
+    this.plan.beep(this.t0, 1046, 0.35);
+    this.iv = setInterval(() => this.schedule(), 200); this.schedule();
+    $('#tr-start').disabled = true; $('#tr-stop').disabled = false; $('#tr-take').disabled = true; $('#tr-res').textContent = '';
+    this.loop();
+  },
+  schedule() {
+    while (this.k < BEEPS.length && this.t0 + BEEPS[this.k] <= clock() + 1.6) {
+      const t = this.t0 + BEEPS[this.k];
+      if (this.k % 20 === 0) { this.plan.beep(t, 1318, 0.1, 0.4); this.plan.beep(t + 0.15, 1318, 0.1, 0.4); }
+      else this.plan.beep(t, 880, 0.1);
+      this.k++;
+    }
+  },
+  loop() {
+    if (!this.running) return;
+    const el = clock() - this.t0;
+    const type = this.type();
+    if (el < 0) {
+      $('#tr-time').textContent = Math.ceil(-el);
+      $('#tr-phase').textContent = 'An der Startlinie bereit';
+      $('#tr-sub').textContent = 'Start in';
+    } else {
+      const d = distAt(el), seg = Math.floor(d / 10);
+      $('#tr-time').textContent = mmss(Math.floor(el));
+      $('#tr-stage').textContent = Math.floor(d / 200) + 1;
+      $('#tr-speed').textContent = fmt1(speedAtSeg(seg));
+      $('#tr-dist').textContent = fmtInt(d);
+      const p = points(type, Math.floor(el));
+      $('#tr-phase').textContent = `${p} ${p === 1 ? 'Punkt' : 'Punkte'} (${RUN_NAMES[type]})`;
+      $('#tr-sub').textContent = p < 25 ? `Nächster Punkt bei ${mmss(TABLE[type][p])} min` : 'Maximum erreicht';
+    }
+    this.raf = requestAnimationFrame(() => this.loop());
+  },
+  stop(silent) {
+    if (!this.running) return;
+    const el = clock() - this.t0;
+    this.running = false; clearInterval(this.iv); cancelAnimationFrame(this.raf); this.plan.cancel();
+    $('#tr-start').disabled = false; $('#tr-stop').disabled = true;
+    release('run');
+    if (el < 0 || silent) { $('#tr-time').textContent = '0:00'; $('#tr-phase').textContent = 'Abgebrochen'; $('#tr-sub').textContent = ''; return; }
+    this.result = Math.floor(el);
+    const type = this.type(), p = points(type, this.result);
+    $('#tr-time').textContent = mmss(this.result);
+    $('#tr-phase').textContent = 'Gestoppt';
+    $('#tr-res').innerHTML = `Laufzeit <b>${mmss(this.result)} min</b>, ca. ${fmtInt(distAt(this.result))} m. ${RUN_NAMES[type]}: <b>${p} ${p === 1 ? 'Punkt' : 'Punkte'}</b>.`;
+    $('#tr-take').disabled = false;
+  }
+};
+$('#tr-start').addEventListener('click', () => runT.start());
+$('#tr-stop').addEventListener('click', () => runT.stop());
+$('#tr-take').addEventListener('click', () => toForm(() => {
+  const t = runT.type();
+  $('#f-rt-' + t).checked = true;
+  F.runMin.value = Math.floor(runT.result / 60); F.runSec.value = runT.result % 60;
+}, `Lauf ${mmss(runT.result)} min übernommen`));
+const TIMERS = { core, bal, run: runT };
+
+/* =========================================================
+   Start
+   ========================================================= */
+syncSettingsUI();
+if (db.draft) {
+  writeForm(db.draft);
+  if (db.draft.editingId && db.runs.some(r => r.id === db.draft.editingId)) setEditing(db.draft.editingId);
+} else {
+  writeForm({ date: todayISO(), runType: db.settings.runType });
+}
+update({ save: false });
+route();
+})();
+</script>
+</body>
+</html>
